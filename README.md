@@ -9,6 +9,15 @@ Plain HTML/CSS/JS, no builder, no subscription. Rebuilt from the Wix design.
 - main.js: video/photo lightbox, contact form
 - assets/img, assets/video: media
 
+## Films on the page (index.html, built by build.py)
+Runner's High, PHOENIX, Lara Wedding, Kids Helping Kids. Edit the `films` list in build.py, then run `python3 build.py` (it rewrites all four pages).
+
+Lara Wedding replaced Diaz Wedding on 2026-11-26 (Myles). Source: the final 4 minute, Dropbox-OneThreeCS/One Three CS Team Folder/Project Based/The Lara's/V2/Samantha and Steven Wedding Highlight V2.mp4 (4K, 4:23). Web copy assets/video/lara-wedding.mp4 is 1080p H.264 two-pass at 2650k + 160k AAC so it stays under GitHub's 100MB cap:
+`ffmpeg -i SRC -vf "scale=1920:1080:flags=lanczos,format=yuv420p" -c:v libx264 -preset slower -tune film -b:v 2650k -maxrate 6000k -bufsize 8000k -pass 1 -an -f null /dev/null` then the same with `-pass 2 -c:a aac -b:a 160k -movflags +faststart lara-wedding.mp4`.
+Hover preview = first 5.005 s at 960x540 CRF 24 (same as the other films). Thumbnail film-lara-wedding.jpg = frame at 1:47.5 (under-the-veil kiss on the rooftop), Myles picked the shot 2026-11-26. The Diaz files were removed from the folder, they're still in git history (commit 6534bcc) if he wants them back.
+
+Local preview: .claude/launch.json "website" (python http.server on 8765).
+
 ## Editing
 - Add a film: copy one `<article class="film">` block in index.html, drop the .mp4 in assets/video and a thumbnail .jpg in assets/img, update the paths and title.
 - Add a photo: drop the .jpg in assets/img, copy a `<button><img></button>` into one of the three columns in photos.html.
