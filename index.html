@@ -401,12 +401,13 @@ const step = dir => goClip((lastClip < 0 ? (dir > 0 ? -1 : 0) : lastClip) + dir)
   ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(ev => addEventListener(ev, cancel, { passive: true, once: true }));
   setTimeout(() => {
     if (off || scrollY > 4 || lb.classList.contains('open')) return;
-    const from = scrollY, t0 = performance.now(), DUR = 1800; sliding = true;   // runs on the clock, so a busy first load can't slow it down
-    (function slide() {
-      if (!sliding) return;
-      const k = Math.min(1, (performance.now() - t0) / DUR), e = k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
-      setY(from + (y0() - from) * e);
-      if (k < 1) requestAnimationFrame(slide); else { sliding = false; fresh = true; }   // land on Runner's High at 0:00, whatever the reel was showing
+    const from = scrollY, t0 = performance.now(), DUR = 1100; sliding = true; fresh = true;   // runs on the clock, so a busy first load can't slow it down
+    (function slide() {                                          // Runner's High starts from 0:00 as the slide begins (draw plays it), and the slide
+      if (!sliding) return;                                      // aims at where its playhead is, so it lands already moving with the film, no stop
+      const k = Math.min(1, (performance.now() - t0) / DUR), e = (1 - Math.cos(Math.PI * k)) / 2;
+      const to = yForT(START[0] + Math.min(vids[0].currentTime, durOf(0) - .05));
+      setY(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(slide); else sliding = false;
     })();
   }, 1000);   // was 2 s, halved (Myles, 2026-12-13)
 })();
@@ -463,7 +464,7 @@ function show(i) {                                               // which film i
 }
 // before the timeline is up the picture cuts between the four like a reel
 const reel = i => { show(i); vids[i].currentTime = 0; vids[i].play().catch(()=>{}); };
-setInterval(() => { if (P < PI * .5) { reelI = (reelI + 1) % N; reel(reelI); } }, 2600);
+setInterval(() => { if (P < PI * .5 && !sliding && !fresh) { reelI = (reelI + 1) % N; reel(reelI); } }, 2600);
 reel(1);                                                          // open on PHOENIX, like before
 
 const tl = document.getElementById('tl'), nameblock = document.getElementById('nameblock'), capsLayer = document.getElementById('caps');
@@ -475,12 +476,12 @@ function draw(time, dt = 16.7) {
   gsap.set(tl, { y: (tl.offsetHeight - 26) * (1 - e) });   // the ruler and playhead peek in at the bottom of the first screen
   gsap.set(nameblock, { y: -e * 60, opacity: 1 - clamp(intro * 1.6) });
   capsLayer.style.opacity = clamp((intro - .6) / .4);
-  if (intro <= .5) {                                             // still on the name: the reel runs, the timeline waits at zero
+  if (intro <= .5 && !sliding) {                                             // still on the name: the reel runs, the timeline waits at zero
     if (lastClip !== -1) { lastClip = -1; caps.forEach(cp => cp.classList.remove('on')); clips.forEach(cl => cl.classList.remove('on')); whereEl.textContent = 'A001 · Scene 01'; }
     dpos += (0 - dpos) * .2; gsap.set(track, { x: -dpos }); return;
   }
   const now = performance.now(), sy = scrollY;
-  const scrubbing = sliding || holding || drag || now - userT < IDLE || sy > y1() + 2 || lb.classList.contains('open');
+  const scrubbing = holding || drag || now - userT < IDLE || sy > y1() + 2 || lb.classList.contains('open');
   let i, local;
   if (scrubbing) {                                               // you're moving it: picture and playhead follow the scroll frame by frame
     const t = tForY(sy); i = clipAt(t); local = Math.min(t - START[i], durOf(i) - .02);
@@ -498,7 +499,7 @@ function draw(time, dt = 16.7) {
     if (v.paused) v.play().catch(()=>{});
     local = v.currentTime;
     { const want = yForT(START[i] + local);                       // glide if far (just after the intro, or after a loop), otherwise ride exactly
-      setY(Math.abs(want - sy) > 40 ? sy + (want - sy) * (1 - Math.pow(1 - .12, dt / 16.7)) : want); }   // (a short scroll on the phone settles into the timeline and it plays on by itself)
+      if (!sliding) setY(Math.abs(want - sy) > 40 ? sy + (want - sy) * (1 - Math.pow(1 - .12, dt / 16.7)) : want); }   // (a short scroll on the phone settles into the timeline and it plays on by itself)
   }
   if (i !== lastClip) {
     if (lastClip >= 0) { ph.classList.add('cut'); setTimeout(() => ph.classList.remove('cut'), 160); }
@@ -516,7 +517,7 @@ function draw(time, dt = 16.7) {
 }
 gsap.ticker.add(draw);
 const t0 = performance.now();
-setInterval(() => { if (P < PI * .5) tcEl.textContent = tcOf((performance.now() - t0) / 1000); }, 42);
+setInterval(() => { if (P < PI * .5 && !sliding) tcEl.textContent = tcOf((performance.now() - t0) / 1000); }, 42);
 viewer.addEventListener('click', () => { if (performance.now() - dragEndT < 400) return; if (lastClip >= 0) playFilm(FILMS[lastClip].id); });
 
 riseIn(document.getElementById('name'), { now: true, delay: .15 });
