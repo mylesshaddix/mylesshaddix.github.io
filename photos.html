@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#170f2e">
 <title>Photos | Myles Shaddix</title>
 <meta name="description" content="Filmmaker and videographer based in Riverside, CA, working across the Inland Empire and Southern California. Brand films, commercials, documentaries, and wedding films.">
 <meta property="og:type" content="website">
@@ -20,26 +20,180 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="styles.css?v=202611261208">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css?v=20261207e">
+<script src="bg.js?v=1"></script>
+<style>
+/* Purple (Myles, 2026-12-12: "I actually like the purple... when you go to the photo orbit and then I start to scroll down,
+   it turns to black. Let's not do that."). The page arrives in the purple of Kids Helping Kids, the last film on the timeline,
+   and drifts through a few nearby purples as you scroll (PURPLES below), never back to black. */
+#wash { background:#170f2e; }
+:root { --c:#b79cff; }
+html[data-bg=dark] #wash { background:#0b0a09; }
+html[data-bg=match] #wash { background:#14110f; }
+html[data-bg=match] { --c:rgba(243,239,232,.6); }
+html[data-bg=dark] { --c:rgba(243,239,232,.55); }
+html[data-bg=dark] .about, html[data-bg=dark] .cta { border-top-color:var(--line); }
+/* the orbit: stills circle, then each one flies out of the ring into its own panel in the gallery */
+.orbit { height:330svh; position:relative; z-index:2; }
+.stage { position:sticky; top:0; height:100svh; overflow:hidden; pointer-events:none; }
+.frame { position:absolute; left:0; top:0; overflow:hidden; will-change:transform, width, height, opacity; }
+.frame img { width:100%; height:100%; object-fit:cover; }
+.title { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.title h1 { font-family:var(--display); font-weight:500; font-size:clamp(64px, 11vw, 210px); line-height:.85; text-transform:uppercase; }
+.title p { margin-top:20px; font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); opacity:0; }
+.hint { position:absolute; bottom:6svh; left:0; right:0; text-align:center; font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:var(--muted); }
+
+/* gallery: a symmetric grid (Myles, 2026-12-07: "I want things to be symmetric"), every photo cropped to the
+   same 4:5 frame, even rows and gaps. It rises up under the ring for the last screen of the orbit so the frames land in it. */
+.gallery { position:relative; z-index:1; margin-top:-100svh; display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(12px, 2vw, 32px); padding:12svh max(var(--pad), calc((100vw - 1240px) / 2)) 20svh; }
+.ph { position:relative; overflow:hidden; cursor:pointer; aspect-ratio:4/5; }
+.ph img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; will-change:transform; }
+.ph.reveal { clip-path:inset(100% 0 0 0); }
+.ph.reveal img { transform:scale(1.25); }
+.ph.fly { opacity:0; }
+.ph figcaption { position:absolute; left:12px; bottom:10px; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#fff; text-shadow:0 1px 8px rgba(0,0,0,.6); opacity:0; transition:opacity .4s; }
+.ph:hover figcaption { opacity:1; }
+@media (hover:none) { .ph figcaption { opacity:.85; } }
+/* About and Let's Talk now live at the bottom of Photos (order: timeline, Photos, About, Let's Talk) */
+.about { display:grid; grid-template-columns:1.25fr 1fr; gap:clamp(28px, 6vw, 110px); padding:14svh max(var(--pad), calc((100vw - 1240px) / 2)) 14svh; align-items:center; border-top:1px solid rgba(183,156,255,.18); }
+.about .aph { overflow:hidden; clip-path:inset(0 0 100% 0); }
+.about .aph img { width:100%; aspect-ratio:1540/1021; object-fit:cover; transform:scale(1.08); }
+.about .lab { font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--c); }
+.about h2 { margin-top:14px; font-family:var(--display); font-weight:700; font-size:clamp(40px, 5.2vw, 96px); line-height:.9; text-transform:uppercase; white-space:nowrap; }
+.about p { margin-top:28px; font-size:clamp(16px, 1.3vw, 20px); line-height:1.7; color:rgba(243,239,232,.85); max-width:640px; }
+.about .facts { margin-top:34px; display:grid; grid-template-columns:repeat(3, auto); gap:18px 36px; justify-content:start; font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+.about .facts span { color:rgba(243,239,232,.5); }
+.about .facts b { display:block; font-weight:400; color:var(--fg); margin-top:6px; }
+.cta { display:block; text-align:center; padding:14svh var(--pad) 12svh; border-top:1px solid rgba(183,156,255,.18); }
+.cta small { font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--c); }
+.cta strong { display:block; margin-top:18px; font-family:var(--display); font-weight:700; font-size:clamp(64px, 12vw, 230px); line-height:.86; text-transform:uppercase; transition:color .4s; }
+.cta:hover strong { color:var(--c); }
+.end { min-height:60svh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; text-align:center; padding:0 var(--pad); }
+.end a { font-family:var(--display); font-size:clamp(28px, 4vw, 56px); text-transform:uppercase; }
+.end small { font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+@media (max-width:760px) {
+  .gallery { grid-template-columns:1fr 1fr; }
+  .gallery .ph.wide { grid-column:1 / -1; aspect-ratio:8/5; }   /* an odd photo out on a phone spans the row, so it stays even */
+  .about { grid-template-columns:1fr; padding-top:10svh; }
+  .about .facts { grid-template-columns:1fr 1fr; }
+  .cta strong { font-size:16vw; white-space:nowrap; }
+}
+</style>
 </head>
 <body>
-<header class="site-header">
-  <nav class="nav" aria-label="Main"><a href="index.html">Films</a><a href="photos.html" class="active" aria-current="page">Photos</a><a href="perspective.html">Perspective</a><a href="contact.html">Contact</a></nav>
-  <a class="brand" href="index.html">Myles Shaddix</a>
-  <a class="social" href="https://www.instagram.com/myleshx_/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+<div id="wash"></div><div id="vignette"></div>
+<header class="top">
+  <nav><a href="index.html" data-go="Films">Films</a><a href="photos.html" class="on">Photos</a><a href="perspective.html">Perspective</a></nav>
+  <a class="brand" href="index.html" data-go="Films">Myles Shaddix</a>
+  <nav><a href="#about">About</a><a href="contact.html" data-go="Contact">Contact</a></nav>
+  <button class="menu-btn">Menu</button>
 </header>
-<main>
-<section class="photos">
-  <div class="col"><button class="reveal" aria-label="View photo 1"><img src="assets/img/photo-1.jpg" alt="Photo by Myles Shaddix" width="1300" height="2000"></button><button class="reveal" aria-label="View photo 2"><img src="assets/img/photo-2.jpg" alt="Photo by Myles Shaddix" width="1280" height="1920" loading="lazy"></button></div>
-  <div class="col"><button class="reveal" aria-label="View photo 3"><img src="assets/img/photo-3.jpg" alt="Photo by Myles Shaddix" width="1565" height="1037"></button><button class="reveal" aria-label="View photo 4"><img src="assets/img/photo-4.jpg" alt="Photo by Myles Shaddix" width="1280" height="1920" loading="lazy"></button></div>
-  <div class="col"><button class="reveal" aria-label="View photo 5"><img src="assets/img/photo-5.jpg" alt="Photo by Myles Shaddix" width="1333" height="2000"></button><button class="reveal" aria-label="View photo 6"><img src="assets/img/photo-6.jpg" alt="Photo by Myles Shaddix" width="1333" height="2000" loading="lazy"></button></div>
+<div class="menu"><a href="index.html" data-go="Films">Films</a><a href="photos.html">Photos</a><a href="#about">About</a><a href="perspective.html">Perspective</a><a href="contact.html" data-go="Contact">Contact</a><small>Riverside, CA &middot; @myleshx_</small></div>
+
+<section class="orbit">
+  <div class="stage" id="stage">
+    <div class="title"><h1 id="t">Photos</h1></div>
+    <div class="hint" id="hint">Scroll</div>
+  </div>
 </section>
-</main>
-<footer class="site-footer">
-  <a href="mailto:mylesshaddix@gmail.com">mylesshaddix@gmail.com</a>
-  <a href="https://www.instagram.com/myleshx_/" target="_blank" rel="noopener">Instagram</a>
-  <span>&copy; <span class="yr">2026</span> Myles Shaddix</span>
-</footer>
-<script src="main.js?v=202611261208"></script>
+
+<section class="gallery" id="gallery"></section>
+<section class="about" id="about">
+  <div class="aph"><img src="assets/v5/photos/me-sharp.jpg" alt="Myles Shaddix with his camera"></div>
+  <div>
+    <span class="lab">About</span>
+    <h2>Myles Shaddix</h2>
+    <p>Creative director and visual storyteller based in Riverside, CA, working across the Inland Empire, LA, and Orange County, focused on brand-driven content, commercial work, and documentary-style visuals. Working across video and photography to create purposeful, story-led work rooted in authenticity and real human moments.</p>
+    <div class="facts"><span>Based<b>Riverside, CA</b></span><span>Works<b>Video + photo</b></span><span>Instagram<b>@myleshx_</b></span></div>
+  </div>
+</section>
+<a class="cta" href="contact.html" data-go="Contact"><small>Have something in mind?</small><strong>Let's talk &rarr;</strong></a>
+<footer class="foot"><span>mylesshaddix@gmail.com</span><span>Instagram</span><span>&copy; 2026 Myles Shaddix</span></footer>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="photos-list.js?v=20261207b"></script>
+<script src="mix.js?v=20261207e"></script>
+<script src="orbit.js?v=20261207b"></script>
+<script>
+/* PHOTOS (from photos-list.js): { src, place }. Order = gallery order, left to right, top to bottom. */
+const narrow = innerWidth < 760, NCOL = narrow ? 2 : 3;
+const stage = document.getElementById('stage');
+const gal = document.getElementById('gallery');
+
+/* gallery panels */
+const panels = PHOTOS.map((p, k) => {
+  const f = document.createElement('figure'); f.className = 'ph'; f.dataset.cursor = 'View';
+  f.innerHTML = `<img src="${p.src}" alt="${p.place ? p.place + ', photo by Myles Shaddix' : 'Photo by Myles Shaddix'}">${p.place ? `<figcaption>${p.place}</figcaption>` : ''}`;
+  f.addEventListener('click', () => openLB(`<img src="${p.src}" alt="">`, p.place || ''));
+  if (p.pos) f.querySelector('img').style.objectPosition = p.pos;
+  if (narrow && PHOTOS.length % 2 && k === PHOTOS.length - 1) f.classList.add('wide');
+  gal.appendChild(f); return f;
+});
+
+/* the first two rows land straight out of the ring, the rest reveal as you scroll */
+const FLY = Math.min(panels.length, NCOL * 2);
+const flyers = panels.slice(0, FLY);
+panels.forEach((p, k) => p.classList.add(k < FLY ? 'fly' : 'reveal'));
+
+/* ring (orbit.js): the same ring the Films page ends on, so arriving here doesn't jump.
+   Frame i shows PHOTOS[i], so frame i < FLY is the one that flies into panel i. */
+const orbit = makeOrbit(stage), frames = orbit.frames;
+let prog = 0;
+const lerp = (a, b, t) => a + (b - a) * t, clamp = v => Math.max(0, Math.min(1, v));
+const inOut = gsap.parseEase('power3.inOut');
+const orbitEl = document.querySelector('.orbit');
+const orbitEnd = () => orbitEl.offsetTop + orbitEl.offsetHeight - innerHeight;
+
+function draw() {
+  const stageTop = stage.getBoundingClientRect().top;
+  frames.forEach((f, i) => {
+    const r0 = orbit.place(i, prog);
+    if (i < FLY) {
+      // staggered take-off; every frame lands at the end of the orbit in the exact spot its panel
+      // reaches at that moment (the gallery rises up underneath while they fly)
+      const start = .4 + (FLY > 1 ? i / (FLY - 1) : 0) * .2, t = inOut(clamp((prog - start) / (1 - start)));
+      const r = flyers[i].getBoundingClientRect(), endY = r.top - (orbitEnd() - scrollY);
+      gsap.set(f, { x: lerp(r0.x, r.left, t), y: lerp(r0.y, endY - stageTop, t), width: lerp(r0.w, r.width, t), height: lerp(r0.h, r.height, t),
+        opacity: lerp(r0.op, 1, t), zIndex: t > 0 ? 200 + i : Math.round(r0.depth * 100) });
+      const landed = prog >= .999;
+      f.style.visibility = landed ? 'hidden' : 'visible';
+      flyers[i].style.opacity = landed ? 1 : 0;
+    } else {
+      gsap.set(f, { x: r0.x, y: r0.y, width: r0.w, height: r0.h, zIndex: Math.round(r0.depth * 100),
+        opacity: r0.op * (1 - clamp((prog - .38) / .2)), visibility: prog >= .999 ? 'hidden' : 'visible' });
+    }
+  });
+}
+gsap.ticker.add(() => { if (prog < .4) orbit.tick(); draw(); });
+ScrollTrigger.create({ trigger: '.orbit', start: 'top top', end: 'bottom bottom', scrub: true,
+  onUpdate(s) { prog = s.progress;
+    const outT = clamp((prog - .3) / .25);
+    gsap.set('#t', { opacity: 1 - outT, yPercent: -outT * 30 });
+    gsap.set('#hint', { opacity: 1 - prog * 6 }); } });
+
+/* the rest of the gallery (the third row is already opening as the first two land) */
+panels.slice(FLY).forEach(p => {
+  // tied to the scroll, not a timer (Myles, 12-12: past the landing it "hit a wall", then the next row popped in late).
+  // A photo starts opening the moment its edge comes on screen and is fully open by the time it's a third of the way up.
+  gsap.fromTo(p, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', ease: 'power1.out',
+    scrollTrigger: { trigger: p, start: 'top 104%', end: 'top 66%', scrub: .5 } });
+  gsap.to(p.querySelector('img'), { scale: 1, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'bottom top', scrub: true } });
+});
+/* About + Let's Talk */
+gsap.to('.about .aph', { clipPath: 'inset(0 0 0% 0)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
+gsap.to('.about .aph img', { scale: 1, duration: 2.2, ease: 'expo.out', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
+riseIn(document.querySelector('.about h2')); riseIn(document.querySelector('.cta strong'));
+
+/* background: Match / Purple / Dark (bg.js) */
+const rows = []; for (let k = 0; k < panels.length; k += NCOL) rows.push(panels.slice(k, k + NCOL));
+const zones = [{ el: orbitEl, purple: '#170f2e', srcs: rows[0].map(p => p.querySelector('img').src) }];
+if (BG === 'match') rows.forEach(r => zones.push({ el: r[0], purple: '#1d1340', srcs: r.map(p => p.querySelector('img').src) }));
+else zones.push({ el: gal, purple: '#1d1340' });
+zones.push({ el: document.querySelector('.about'), purple: '#24123a', srcs: ['assets/v5/photos/me-sharp.jpg'] });
+zones.push({ el: document.querySelector('.cta'), purple: '#140b2a', srcs: ['assets/v5/photos/me-sharp.jpg'] });
+bgZones(zones);
+</script>
 </body>
 </html>

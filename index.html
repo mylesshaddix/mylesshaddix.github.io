@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0a09">
 <title>Myles Shaddix | Filmmaker & Videographer, Inland Empire</title>
 <meta name="description" content="Filmmaker and videographer based in Riverside, CA, working across the Inland Empire and Southern California. Brand films, commercials, documentaries, and wedding films.">
 <meta property="og:type" content="website">
@@ -18,9 +18,6 @@
 <link rel="canonical" href="https://mylesshaddix.com/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="styles.css?v=202611261208">
 <script type="application/ld+json">{
  "@context": "https://schema.org",
  "@graph": [
@@ -105,69 +102,470 @@
   }
  ]
 }</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;600;700&family=Poppins:wght@300;400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css?v=20261212a">
+<script src="bg.js?v=1"></script>
+<style>
+/* v5 "The Timeline" (Claude's suggestion, 2026-12-12, after Myles passed on the sliding/fly-through films: "too many of them", "looks like it's shaking").
+   The films page works like his edit: the reel plays full screen behind his name; scrolling slides an editing timeline up from
+   the bottom (ruler, V1 with his four films as clips, A1 under it). The red playhead stays in the middle and the timeline moves
+   under it. When the playhead crosses into a clip, the picture hard-cuts to that film, and its title, color and timecode take over.
+   One picture, four clips, only the timeline moves (transforms only), so nothing shakes. */
+:root { --bg:#0b0a09; --mono:'IBM Plex Mono', ui-monospace, monospace; --c:#f3efe8; --tl:clamp(150px, 25svh, 236px); }
+html { background:var(--bg); }
+.mono { font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+.top { font-family:var(--mono); font-size:11px; letter-spacing:.16em; }
+.top .brand { font-family:var(--display); font-weight:600; font-size:clamp(18px, 1.6vw, 24px); letter-spacing:.04em; text-transform:uppercase; }
+#grain { position:fixed; inset:-50%; z-index:55; pointer-events:none; opacity:.06; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation:grain .9s steps(6) infinite; }
+@keyframes grain { 0%{transform:translate(0,0)} 20%{transform:translate(-4%,3%)} 40%{transform:translate(3%,-5%)} 60%{transform:translate(-2%,6%)} 80%{transform:translate(5%,2%)} 100%{transform:translate(0,0)} }
+
+.edit { position:relative; }
+.stage { position:sticky; top:0; height:100svh; overflow:hidden; touch-action:pan-y; }  /* vertical swipes scroll, sideways swipes are ours */
+.viewer { position:absolute; inset:0; cursor:pointer; }
+.viewer video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; visibility:hidden; }
+.viewer video.on { visibility:visible; }
+.stage::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(11,10,9,.4) 0%, rgba(11,10,9,.05) 40%, rgba(11,10,9,.55) 72%, rgba(11,10,9,.9) 100%); z-index:1; }
+.hud { position:absolute; z-index:3; top:calc(var(--pad) + 44px); left:var(--pad); right:var(--pad); display:flex; justify-content:space-between; color:rgba(243,239,232,.8); }
+.hud .rec::before { content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background:#e0412f; margin-right:8px; vertical-align:1px; animation:blink 1.4s steps(2) infinite; }
+@keyframes blink { 50% { opacity:0; } }
+.hud .clipname { color:var(--c); transition:color .3s; }
+
+/* his name, over the reel, before the timeline comes up */
+.name { position:absolute; z-index:3; left:var(--pad); right:var(--pad); bottom:10svh; will-change:transform, opacity; }
+.name h1 { white-space:nowrap; font-family:var(--display); font-weight:700; font-size:clamp(44px, 12.4vw, 260px); line-height:.82; text-transform:uppercase; letter-spacing:-.015em; }
+.name .line { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-top:22px; }
+
+/* the film on screen: title, line, play (stacked, only the one under the playhead shows: a hard cut) */
+.cap { position:absolute; z-index:3; left:var(--pad); right:var(--pad); bottom:calc(var(--tl) + 4svh); display:flex; justify-content:space-between; align-items:flex-end; gap:20px; visibility:hidden; pointer-events:none; }
+.cap.on { visibility:visible; }
+.cap .n { color:var(--fc); display:block; margin-bottom:12px; }
+.cap h2 { font-family:var(--display); font-weight:700; font-size:clamp(52px, 8.4vw, 160px); line-height:.86; text-transform:uppercase; letter-spacing:-.01em; }
+.cap .m { display:block; margin-top:12px; color:rgba(243,239,232,.8); }
+.cap button { pointer-events:auto; font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; border:1px solid var(--fc); color:var(--fc); border-radius:99px; padding:11px 20px; white-space:nowrap; transition:background .3s, color .3s; }
+.cap button:hover { background:var(--fc); color:#0b0a09; }
+.caps { position:absolute; inset:0; z-index:3; pointer-events:none; will-change:opacity; }
+
+/* the timeline */
+.tl { cursor:grab; } .tl.grabbing { cursor:grabbing; }
+.tl { position:absolute; z-index:4; left:0; right:0; bottom:0; height:var(--tl); background:rgba(14,13,12,.86); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--line); will-change:transform; }
+.tl .heads { position:absolute; left:0; top:0; bottom:0; width:clamp(44px, 4.4vw, 64px); z-index:3; background:rgba(14,13,12,.96); border-right:1px solid var(--line); display:grid; grid-template-rows:26px 1fr .55fr; }
+.tl .heads span { display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:var(--muted); border-bottom:1px solid rgba(243,239,232,.08); }
+.tl .lane { position:absolute; left:0; right:0; top:0; bottom:0; overflow:hidden; }
+.track { position:absolute; left:0; top:0; bottom:0; will-change:transform; display:grid; grid-template-rows:26px 1fr .55fr; }
+.ruler { position:relative; border-bottom:1px solid rgba(243,239,232,.08); background:repeating-linear-gradient(90deg, rgba(243,239,232,.22) 0 1px, transparent 1px var(--tick)); background-size:100% 7px; background-repeat:repeat-x; background-position:0 100%; }
+.ruler i { position:absolute; top:6px; font-style:normal; font-family:var(--mono); font-size:9px; letter-spacing:.08em; color:var(--muted); transform:translateX(4px); }
+.ruler i.minor { color:rgba(243,239,232,.3); }
+.ruler u { position:absolute; bottom:0; width:1px; height:12px; background:rgba(243,239,232,.45); }   /* edit points */
+.row { position:relative; border-bottom:1px solid rgba(243,239,232,.08); }
+.clip { position:absolute; top:6px; bottom:6px; border-radius:3px; overflow:hidden; cursor:pointer; outline:1px solid rgba(243,239,232,.14); transition:outline-color .3s, filter .3s; filter:saturate(.6) brightness(.7); }
+.clip.on { outline:2px solid var(--fc); filter:none; }
+.clip .done { position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(11,10,9,.42); z-index:2; pointer-events:none; }   /* the part of the clip the playhead has already played */
+.clip::before, .clip::after { content:''; position:absolute; top:0; bottom:0; width:6px; z-index:3; border:2px solid var(--fc); opacity:0; transition:opacity .3s; }
+.clip::before { left:0; border-right:0; border-radius:3px 0 0 3px; } .clip::after { right:0; border-left:0; border-radius:0 3px 3px 0; }
+.clip.on::before, .clip.on::after { opacity:1; }   /* trim handles on the active clip */
+.clip:hover { filter:saturate(.85) brightness(.9); } .clip.on:hover { filter:none; }
+.clip .strip { position:absolute; inset:18px 0 0; display:flex; }
+.clip .strip img { flex:1; min-width:0; height:100%; object-fit:cover; border-right:1px solid rgba(0,0,0,.6); }
+.clip .bar { position:absolute; left:0; right:0; top:0; height:18px; background:var(--fc); color:#0b0a09; font-family:var(--mono); font-size:10px; letter-spacing:.08em; display:flex; align-items:center; padding:0 8px; white-space:nowrap; overflow:hidden; }
+.aclip { position:absolute; top:4px; bottom:4px; border-radius:3px; overflow:hidden; background:color-mix(in srgb, var(--fc) 22%, transparent); outline:1px solid color-mix(in srgb, var(--fc) 40%, transparent); }
+.aclip canvas { width:100%; height:100%; display:block; }
+.playhead { position:absolute; z-index:5; top:-30px; bottom:0; left:50%; width:2px; margin-left:-1px; background:#e0412f; pointer-events:none; }
+.playhead::before { content:''; position:absolute; top:22px; left:-6px; border:7px solid transparent; border-top:9px solid #e0412f; border-bottom:0; }
+.playhead b { position:absolute; top:0; left:50%; transform:translateX(-50%); font-family:var(--mono); font-weight:500; font-size:10px; letter-spacing:.08em; background:#e0412f; color:#fff; padding:3px 7px; border-radius:2px; white-space:nowrap; transition:background .25s, color .25s; }
+.playhead.cut b { background:#fff; color:#e0412f; transition:none; }   /* flashes white on every edit point */
+.keys { color:rgba(243,239,232,.55); }
+.keys kbd { font-family:var(--mono); border:1px solid rgba(243,239,232,.3); border-radius:3px; padding:1px 5px; margin:0 2px; }
+
+/* Photos, About and Let's Talk now continue on this page, so going from the films to the photos never loads a new page
+   (Myles, 12-12: the jump from Films to Photos "doesn't smoothly transition"). Same orbit and grid as photos.html. */
+.orbit { height:330svh; position:relative; z-index:2; }
+.pstage { position:sticky; top:0; height:100svh; overflow:hidden; pointer-events:none; }
+.pstage .frame { position:absolute; left:0; top:0; overflow:hidden; will-change:transform, width, height, opacity; }
+.pstage .frame img { width:100%; height:100%; object-fit:cover; }
+.ptitle { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; }
+.ptitle h2 { font-family:var(--display); font-weight:500; font-size:clamp(64px, 11vw, 210px); line-height:.85; text-transform:uppercase; }
+.gallery { position:relative; z-index:1; margin-top:-100svh; display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(12px, 2vw, 32px); padding:12svh max(var(--pad), calc((100vw - 1240px) / 2)) 20svh; }
+.gallery .ph { position:relative; overflow:hidden; cursor:pointer; aspect-ratio:4/5; margin:0; }
+.gallery .ph img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; will-change:transform; }
+.gallery .ph.reveal { clip-path:inset(100% 0 0 0); }
+.gallery .ph.reveal img { transform:scale(1.25); }
+.gallery .ph.fly { opacity:0; }
+.gallery .ph figcaption { position:absolute; left:12px; bottom:10px; font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#fff; text-shadow:0 1px 8px rgba(0,0,0,.6); opacity:0; transition:opacity .4s; }
+.gallery .ph:hover figcaption { opacity:1; }
+@media (hover:none) { .gallery .ph figcaption { opacity:.85; } }
+.about { display:grid; grid-template-columns:1.25fr 1fr; gap:clamp(28px, 6vw, 110px); padding:14svh max(var(--pad), calc((100vw - 1240px) / 2)) 14svh; align-items:center; border-top:1px solid rgba(243,239,232,.12); }
+.about .aph { overflow:hidden; clip-path:inset(0 0 100% 0); }
+.about .aph img { width:100%; aspect-ratio:1540/1021; object-fit:cover; transform:scale(1.08); }
+.about .lab { color:rgba(243,239,232,.6); }
+.about h2 { margin-top:14px; font-family:var(--display); font-weight:700; font-size:clamp(40px, 5.2vw, 96px); line-height:.9; text-transform:uppercase; white-space:nowrap; }
+.about p { margin-top:28px; font-size:clamp(16px, 1.3vw, 20px); line-height:1.7; color:rgba(243,239,232,.85); max-width:640px; }
+.about .facts { margin-top:34px; display:grid; grid-template-columns:repeat(3, auto); gap:18px 36px; justify-content:start; }
+.about .facts span { color:rgba(243,239,232,.5); }
+.about .facts b { display:block; font-weight:400; color:var(--fg); margin-top:6px; }
+.cta { display:block; text-align:center; padding:14svh var(--pad) 12svh; border-top:1px solid rgba(243,239,232,.12); }
+.cta small { color:rgba(243,239,232,.6); }
+.cta strong { display:block; margin-top:18px; font-family:var(--display); font-weight:700; font-size:clamp(64px, 12vw, 230px); line-height:.86; text-transform:uppercase; transition:opacity .4s; }
+.cta:hover strong { opacity:.75; }
+.only-touch { display:none; } html.touch .only-touch { display:inline; } html.touch .only-mouse { display:none; }
+
+@media (min-width:761px) { .name h1 br { display:none; } }
+@media (max-width:760px) {
+  :root { --tl:clamp(132px, 21svh, 180px); }
+  .name h1 { font-size:25vw; }
+  .name .line { flex-direction:column; gap:8px; }
+  .hud .where { display:none; }
+  .hud { top:calc(var(--pad) + 40px); font-size:10px; letter-spacing:.1em; }
+  .cap { bottom:calc(var(--tl) + 44px); gap:14px; }
+  .cap h2 { font-size:clamp(46px, 15vw, 72px); }
+  .cap button { padding:12px 22px; }
+  .tl .heads { width:34px; }
+  .clip .bar { font-size:9px; padding:0 6px; }
+  .playhead b { font-size:9px; }
+  .cap { flex-direction:column; align-items:flex-start; }
+  .gallery { grid-template-columns:1fr 1fr; }
+  /* phone: a soft shade under the name and Menu once you're past the films, so About text doesn't run through them */
+  .topfade { position:fixed; left:0; right:0; top:0; height:calc(env(safe-area-inset-top) + 110px); z-index:39; pointer-events:none; opacity:0; transition:opacity .5s;
+    background:linear-gradient(rgba(8,7,7,.94), rgba(8,7,7,.8) 50%, rgba(8,7,7,0)); }
+  .topfade.on { opacity:1; }
+  .gallery .ph.wide { grid-column:1 / -1; aspect-ratio:8/5; }
+  .about { grid-template-columns:1fr; padding-top:10svh; }
+  .about .facts { grid-template-columns:1fr 1fr; }
+  .cta strong { font-size:16vw; white-space:nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { #grain { animation:none; } }
+</style>
 </head>
 <body>
-<header class="site-header">
-  <nav class="nav" aria-label="Main"><a href="index.html" class="active" aria-current="page">Films</a><a href="photos.html">Photos</a><a href="perspective.html">Perspective</a><a href="contact.html">Contact</a></nav>
-  <h1 class="brand"><a href="index.html">Myles Shaddix</a></h1>
-  <a class="social" href="https://www.instagram.com/myleshx_/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+<div id="wash"></div><div id="vignette"></div><div id="grain"></div>
+
+<header class="top">
+  <nav><a href="#top" class="on">Films</a><a href="#photos">Photos</a><a href="perspective.html">Perspective</a></nav>
+  <a class="brand" href="index.html">Myles Shaddix</a>
+  <nav><a href="#about">About</a><a href="contact.html" data-go="Contact">Contact</a></nav>
+  <button class="menu-btn">Menu</button>
 </header>
-<main>
-<section class="films">
-  <article class="film reveal">
-    <button class="film-media" data-video="assets/video/runners-high.mp4" data-title="Runner's High // Commercial Spec" aria-label="Play Runner's High">
-      <img src="assets/img/film-runners-high.jpg" alt="Still from Runner's High">
-      <video data-src="assets/video/preview-runners-high.mp4?v=202611261208" muted loop playsinline preload="none" aria-hidden="true"></video>
-    </button>
-    <div class="film-meta">
-      <h2>Runner's High</h2>
-      <p>Commercial Spec</p>
+<div class="menu"><a href="#top">Films</a><a href="#photos">Photos</a><a href="#about">About</a><a href="perspective.html">Perspective</a><a href="contact.html" data-go="Contact">Contact</a><small>Riverside, CA &middot; @myleshx_</small></div>
+
+<section class="edit" id="edit">
+  <div class="stage" id="stage">
+    <div class="viewer" id="viewer"></div>
+    <div class="hud mono"><span class="rec" id="tc">00:00:00:00</span><span class="where"><span class="keys only-mouse"><kbd>J</kbd><kbd>L</kbd> cut &middot; <kbd>K</kbd> play &nbsp; </span><span id="where">A001 &middot; Scene 01</span></span></div>
+    <div class="name" id="nameblock">
+      <h1 id="name">Myles <br>Shaddix</h1>
+      <div class="line mono"><span>Brand films / Documentary / Weddings</span><span class="only-mouse">Scroll to start the timeline</span><span class="only-touch">Swipe up or left to start the timeline</span></div>
     </div>
-  </article>
-  <article class="film reveal">
-    <button class="film-media" data-video="assets/video/phoenix-teaser.mp4" data-title="PHOENIX // Short Doc (Teaser)" aria-label="Play PHOENIX">
-      <img src="assets/img/film-phoenix.jpg?v=3" alt="Still from PHOENIX" loading="lazy">
-      <video data-src="assets/video/preview-phoenix.mp4?v=202611261208" muted loop playsinline preload="none" aria-hidden="true"></video>
-    </button>
-    <div class="film-meta">
-      <h2>PHOENIX</h2>
-      <p>Short Doc (Teaser)</p>
+    <div class="caps" id="caps"></div>
+    <div class="tl" id="tl">
+      <div class="lane"><div class="track" id="track"><div class="ruler" id="ruler"></div><div class="row" id="v1"></div><div class="row" id="a1"></div></div></div>
+      <div class="heads"><span>TC</span><span>V1</span><span>A1</span></div>
+      <div class="playhead"><b id="phc">00:00:00:00</b></div>
     </div>
-  </article>
-  <article class="film reveal">
-    <button class="film-media" data-video="assets/video/lara-wedding.mp4" data-title="Lara Wedding // Wedding Film" aria-label="Play Lara Wedding">
-      <img src="assets/img/film-lara-wedding.jpg" alt="Still from Lara Wedding" loading="lazy">
-      <video data-src="assets/video/preview-lara-wedding.mp4?v=202611261208" muted loop playsinline preload="none" aria-hidden="true"></video>
-    </button>
-    <div class="film-meta">
-      <h2>Lara Wedding</h2>
-      <p>Wedding Film</p>
-    </div>
-  </article>
-  <article class="film reveal">
-    <button class="film-media" data-video="assets/video/kids-helping-kids.mp4" data-title="Kids Helping Kids // Branded Content" aria-label="Play Kids Helping Kids">
-      <img src="assets/img/film-kids-helping-kids.jpg" alt="Still from Kids Helping Kids" loading="lazy">
-      <video data-src="assets/video/preview-kids-helping-kids.mp4?v=202611261208" muted loop playsinline preload="none" aria-hidden="true"></video>
-    </button>
-    <div class="film-meta">
-      <h2>Kids Helping Kids</h2>
-      <p>Branded Content</p>
-    </div>
-  </article>
-</section>
-<section class="about reveal" id="about">
-  <h2>About</h2>
-  <div>
-    <p>Creative director and visual storyteller based in Riverside, CA, working across the Inland Empire, LA, and Orange County, focused on brand-driven content, commercial work, and documentary-style visuals. Working across video and photography to create purposeful, story-led work rooted in authenticity and real human moments.</p>
-    <a class="text-link" href="contact.html">Get in touch</a>
   </div>
 </section>
-</main>
-<footer class="site-footer">
-  <a href="mailto:mylesshaddix@gmail.com">mylesshaddix@gmail.com</a>
-  <a href="https://www.instagram.com/myleshx_/" target="_blank" rel="noopener">Instagram</a>
-  <span>&copy; <span class="yr">2026</span> Myles Shaddix</span>
-</footer>
-<script src="main.js?v=202611261208"></script>
+
+
+<div class="topfade" id="topfade"></div>
+<section class="orbit" id="photos">
+  <div class="pstage" id="pstage"><div class="ptitle"><h2 id="pt">Photos</h2></div></div>
+</section>
+<section class="gallery" id="gallery"></section>
+<section class="about" id="about">
+  <div class="aph"><img src="assets/v5/photos/me-sharp.jpg" alt="Myles Shaddix with his camera"></div>
+  <div>
+    <span class="lab mono">About</span>
+    <h2>Myles Shaddix</h2>
+    <p>Creative director and visual storyteller based in Riverside, CA, working across the Inland Empire, LA, and Orange County, focused on brand-driven content, commercial work, and documentary-style visuals. Working across video and photography to create purposeful, story-led work rooted in authenticity and real human moments.</p>
+    <div class="facts mono"><span>Based<b>Riverside, CA</b></span><span>Works<b>Video + photo</b></span><span>Instagram<b>@myleshx_</b></span></div>
+  </div>
+</section>
+<a class="cta" href="contact.html" data-go="Contact"><small class="mono">Have something in mind?</small><strong>Let's talk &rarr;</strong></a>
+<footer class="foot"><span>mylesshaddix@gmail.com</span><span>Instagram</span><span>&copy; 2026 Myles Shaddix</span></footer>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="photos-list.js?v=20261207b"></script>
+<script src="mix.js?v=20261212a"></script>
+<script src="orbit.js?v=20261207b"></script>
+<script>
+const clamp = v => Math.max(0, Math.min(1, v)), root = document.documentElement;
+const A = s => `assets/v5/${s}.jpg`;
+const tall = innerWidth < 760 && innerHeight > innerWidth;   // phone held upright
+const FILMS = [   // v = the 7 s preview that plays on the timeline (vm = a tall cut for phones), m = the film's real running time, frames = stills for the clip's filmstrip
+  { id: 'runners-high', t: "Runner's High", m: 'Commercial spec · 0:30', v: 'assets/v5/preview7-runners-high.mp4', c: '#a6c25a', w: '#1c220f',
+    frames: ['tri/runners-high-0009.5', 'fav/rh-0178', 'runners-high-5', 'tri/runners-high-0013.5'] },
+  { id: 'phoenix-teaser', t: 'PHOENIX', m: 'Short doc (teaser) · 1:06', v: 'assets/v5/preview7-phoenix.mp4', c: '#e6485b', w: '#2a0c11',
+    frames: ['tri/phoenix-teaser-0005.5', 'fav/px-0102', 'phoenix-teaser-2', 'tri/phoenix-teaser-0060.5'] },
+  { id: 'lara-wedding', t: 'Lara Wedding', m: 'Wedding film · 4:23', v: 'assets/v5/preview7-lara-wedding.mp4', c: '#d98a4e', w: '#26140b',
+    frames: ['tri/lara-wedding-0037.5', 'fav/lw-0145', 'lara-wedding-3', 'tri/lara-wedding-0083.5'] },
+  { id: 'kids-helping-kids', t: 'Kids Helping Kids', m: 'Branded content · 1:39', v: 'assets/v5/preview7-kids-helping-kids.mp4', vm: 'assets/v5/preview7-kids-helping-kids-m.mp4', c: '#8a5cff', w: '#170f2e',
+    frames: ['tri/kids-helping-kids-0033.5', 'film-kids-helping-kids', 'kids-helping-kids-2', 'tri/kids-helping-kids-0074.5'] },
+];
+const N = FILMS.length, pad2 = n => String(n).padStart(2, '0');
+const tcOf = sec => { const f = Math.floor(sec * 24); return `${pad2(Math.floor(f / 86400))}:${pad2(Math.floor(f / 1440) % 60)}:${pad2(Math.floor(f / 24) % 60)}:${pad2(f % 24)}`; };
+const playFilm = id => openLB(`<video src="assets/video/${id}.mp4" controls autoplay playsinline></video>`);
+
+/* ---- build: the picture (one video per film, stacked), the captions, the clips ---- */
+const viewer = document.getElementById('viewer'), capsEl = document.getElementById('caps');
+const vids = FILMS.map(f => { const v = document.createElement('video'); Object.assign(v, { src: (tall && f.vm) || f.v, muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('playsinline', ''); viewer.appendChild(v); return v; });
+const CLIP = 7;                                                 // every preview is 7 s (re-encoded with a keyframe every 4 frames so scrubbing stays smooth)
+const durOf = i => (vids[i] && vids[i].duration) || CLIP;
+const caps = FILMS.map((f, i) => { const c = document.createElement('div'); c.className = 'cap'; c.style.setProperty('--fc', f.c);
+  c.innerHTML = `<div><span class="n mono">${pad2(i + 1)} / ${pad2(N)}</span><h2>${f.t}</h2><span class="m mono">${f.m}</span></div><button>Play film</button>`;
+  c.querySelector('button').addEventListener('click', e => { e.stopPropagation(); playFilm(f.id); }); capsEl.appendChild(c); return c; });
+
+const track = document.getElementById('track'), ruler = document.getElementById('ruler'), v1 = document.getElementById('v1'), a1 = document.getElementById('a1');
+let CW = 0, GAP = 4, L = 0; const START = [];
+const clips = [], aclips = [];
+FILMS.forEach((f, i) => {
+  const c = document.createElement('div'); c.className = 'clip'; c.style.setProperty('--fc', f.c);
+  c.innerHTML = `<i class="done"></i><div class="bar">${f.t.toUpperCase()}.mp4</div><div class="strip">${f.frames.map(s => `<img src="${A(s)}" alt="" draggable="false">`).join('')}</div>`;
+  // click a spot on a clip = put the playhead there (like clicking in a Resolve timeline)
+  c.addEventListener('click', e => { if (performance.now() - dragEndT < 250) return; const r = c.getBoundingClientRect();
+    goTo(yForT(START[i] + clamp((e.clientX - r.left) / r.width) * durOf(i) * .999)); });
+  v1.appendChild(c); clips.push(c);
+  const a = document.createElement('div'); a.className = 'aclip'; a.style.setProperty('--fc', f.c); a.innerHTML = '<canvas></canvas>'; a1.appendChild(a); aclips.push(a);
+});
+function wave(cv, color, seed) {      // a waveform look for the A1 track (decoration, drawn once per size)
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const x = cv.getContext('2d'); x.fillStyle = color; let s = seed;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < cv.width; i += 3 * dpr) { const env = .35 + .65 * Math.abs(Math.sin(i / cv.width * Math.PI * (3 + seed % 4))); const h = (.15 + rnd() * .85) * env * cv.height * .9; x.fillRect(i, (cv.height - h) / 2, 2 * dpr, h); }
+}
+function layout() {
+  const lane = document.querySelector('.tl .lane').getBoundingClientRect();
+  CW = innerWidth < 760 ? innerWidth * .78 : Math.min(760, innerWidth * .46);
+  L = N * CW + (N - 1) * GAP;
+  const lead = lane.width / 2;                                   // room so the first clip can start under the playhead
+  track.style.width = `${L + lead * 2}px`;
+  track.style.setProperty('--tick', `${CW / 20}px`);
+  ruler.innerHTML = ''; let acc = 0;
+  FILMS.forEach((f, i) => {
+    const x = lead + i * (CW + GAP);
+    clips[i].style.left = aclips[i].style.left = `${x}px`; clips[i].style.width = aclips[i].style.width = `${CW}px`;
+    START[i] = acc;
+    [0, .25, .5, .75].forEach(q => {                              // sequence timecode at the edit point and every quarter clip
+      const lab = document.createElement('i'); lab.style.left = `${x + q * CW}px`; lab.textContent = tcOf(acc + q * durOf(i));
+      if (q) lab.className = 'minor'; ruler.appendChild(lab); });
+    const cut = document.createElement('u'); cut.style.left = `${x}px`; ruler.appendChild(cut);
+    acc += durOf(i);
+    wave(aclips[i].querySelector('canvas'), f.c, i * 71 + 13);
+  });
+}
+layout(); addEventListener('resize', () => { layout(); ScrollTrigger.refresh(); });
+vids.forEach(v => v.addEventListener('loadedmetadata', layout, { once: true }));   // ruler timecodes from the real clip lengths
+
+/* ---- the scroll IS the playhead (Myles, 12-12: "make it smooth, as if I'm actually using a DaVinci timeline, and I can scroll it as I please")
+   After the intro, the scroll through this section maps straight onto the sequence's time. Scrolling, dragging the timeline or the
+   picture sideways, a sideways trackpad swipe, or clicking on a clip all scrub it: the playhead and the picture follow your hand frame
+   by frame. Let go and it plays on from that frame, moving the page with it; at the end of a clip it rolls into the next film.
+   After the last film it goes back to the first and keeps going. ---- */
+const edit = document.getElementById('edit');
+const INTRO = .8, PER = .9;                                      // screens of scroll for the intro and for each 7 s clip
+edit.style.height = `${(1 + INTRO + N * PER) * 100}svh`;
+const PI = INTRO / (INTRO + N * PER);
+const prox = { p: 0 }; let P = 0;
+ScrollTrigger.create({ trigger: edit, start: 'top top', end: 'bottom bottom', onUpdate: s => gsap.to(prox, { p: s.progress, duration: .35, ease: 'power3.out', overwrite: true }) });
+const span = () => edit.offsetHeight - innerHeight;
+const y0 = () => edit.offsetTop + PI * span(), y1 = () => edit.offsetTop + span();   // where the timeline part of the scroll starts and ends
+const TOTAL = () => (START[N - 1] || 0) + durOf(N - 1);
+const yForT = t => y0() + clamp(t / TOTAL()) * (y1() - y0());
+const tForY = y => clamp((y - y0()) / (y1() - y0())) * TOTAL();
+const clipAt = t => { let i = 0; while (i < N - 1 && t >= START[i + 1]) i++; return i; };
+const scrollPerPx = () => (y1() - y0()) / L;                    // page scroll per pixel of timeline
+const DRAG = .55;                                               // drag gearing: the timeline moves a bit over half as far as your hand (Myles, 12-12: quick drags glided through it)
+const isTouch = matchMedia('(hover: none)').matches;
+if (isTouch) root.classList.add('touch');
+
+let ownY = -9, userT = 0, holding = false, dragEndT = 0;
+const IDLE = 450;                                                // ms after your last input before it plays on by itself
+const markUser = () => { userT = performance.now(); };
+function setY(y) { ownY = Math.round(y); scrollTo(0, ownY); }   // our own scrolling while playing (not counted as you scrubbing)
+addEventListener('scroll', () => { if (Math.abs(scrollY - ownY) > 1.5) markUser(); }, { passive: true });
+addEventListener('wheel', markUser, { passive: true });
+function goTo(y) { markUser(); if (isTouch) scrollTo({ top: y, behavior: 'smooth' }); else Smooth.to(y); }
+const photosTop = () => document.getElementById('photos').offsetTop;
+function goClip(i) { if (i < 0) return goTo(edit.offsetTop); if (i >= N) return goTo(photosTop() + innerHeight * .3); goTo(yForT(START[i] + .01)); }
+const step = dir => goClip((lastClip < 0 ? (dir > 0 ? -1 : 0) : lastClip) + dir);
+
+// drag: your finger on the picture or the timeline, or the mouse on the timeline, moves the timeline with it; let go and it glides to a stop
+const tlEl = document.getElementById('tl'), stage = document.getElementById('stage');
+let drag = null, fling = 0;
+function dragStart(x, y) { cancelAnimationFrame(fling); drag = { x, y, lx: x, lt: performance.now(), v: 0, axis: null, moved: 0 }; }
+function dragMove(x, y, e) {
+  if (!drag) return;
+  if (!drag.axis) { const ax = Math.abs(x - drag.x), ay = Math.abs(y - drag.y); if (ax < 6 && ay < 6) return; drag.axis = ax > ay ? 'x' : 'y'; drag.lx = x; }
+  if (drag.axis !== 'x') return;
+  if (e && e.cancelable) e.preventDefault();
+  const now = performance.now(), dx = x - drag.lx;
+  drag.v = drag.v * .5 + (dx / Math.max(1, now - drag.lt)) * .5; drag.lt = now; drag.lx = x; drag.moved += Math.abs(dx);
+  markUser(); scrollTo(0, scrollY - dx * DRAG * scrollPerPx());
+}
+function dragEnd() {
+  const d = drag; drag = null; tlEl.classList.remove('grabbing');
+  if (!d || d.axis !== 'x') return;
+  dragEndT = performance.now();
+  let v = Math.max(-18, Math.min(18, d.v * 16.7)); const k = scrollPerPx() * DRAG;   // a short, capped glide instead of a long coast
+  const glide = () => { v *= .85; if (Math.abs(v) < .3) return; markUser(); scrollTo(0, scrollY - v * k); fling = requestAnimationFrame(glide); };
+  if (performance.now() - d.lt < 80) fling = requestAnimationFrame(glide);
+}
+stage.addEventListener('touchstart', e => { holding = true; const t = e.touches[0]; dragStart(t.clientX, t.clientY); }, { passive: true });
+stage.addEventListener('touchmove', e => { const t = e.touches[0]; dragMove(t.clientX, t.clientY, e); }, { passive: false });
+stage.addEventListener('touchend', () => { holding = false; markUser(); dragEnd(); }, { passive: true });
+stage.addEventListener('touchcancel', () => { holding = false; dragEnd(); }, { passive: true });
+tlEl.addEventListener('mousedown', e => { if (e.button) return; e.preventDefault(); holding = true; tlEl.classList.add('grabbing'); dragStart(e.clientX, e.clientY); });
+addEventListener('mousemove', e => { if (drag && holding && !isTouch) dragMove(e.clientX, e.clientY); });
+addEventListener('mouseup', () => { if (!isTouch && holding) { holding = false; markUser(); dragEnd(); } });
+// trackpad: a sideways two-finger swipe scrubs too
+stage.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); markUser(); scrollTo(0, scrollY + e.deltaX * DRAG * scrollPerPx()); }, { passive: false });
+// keys, like an editor: J back a film, L forward a film, K or space plays the film under the playhead
+addEventListener('keydown', e => { if (lb.classList.contains('open') || e.metaKey || e.ctrlKey || /input|textarea/i.test(e.target.tagName)) return;
+  const r = edit.getBoundingClientRect(); if (r.bottom < innerHeight * .5 || r.top > 0) return;
+  const k = e.key.toLowerCase();
+  if (k === 'l' || k === 'arrowright') { e.preventDefault(); step(1); }
+  else if (k === 'j' || k === 'arrowleft') { e.preventDefault(); step(-1); }
+  else if ((k === 'k' || k === ' ') && lastClip >= 0) { e.preventDefault(); playFilm(FILMS[lastClip].id); } });
+// nav links on this page glide instead of jumping
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href').slice(1);
+  const el = id === 'top' ? null : document.getElementById(id); e.preventDefault(); if (menu && menu.classList.contains('open')) { menu.classList.remove('open'); menuBtn.textContent = 'Menu'; }
+  goTo(el ? el.offsetTop + (id === 'photos' ? innerHeight * .3 : 0) : 0); }));
+
+let active = -1, reelI = 1;
+function show(i) {                                               // which film is on screen (the clock is handled by draw)
+  if (i === active) return;
+  const prev = vids[active]; active = i;
+  vids[i].classList.add('on');
+  if (prev) { prev.classList.remove('on'); prev.pause(); }
+  root.style.setProperty('--c', FILMS[i].c);
+}
+// before the timeline is up the picture cuts between the four like a reel
+const reel = i => { show(i); vids[i].currentTime = 0; vids[i].play().catch(()=>{}); };
+setInterval(() => { if (P < PI * .5) { reelI = (reelI + 1) % N; reel(reelI); } }, 2600);
+reel(1);                                                          // open on PHOENIX, like before
+
+const tl = document.getElementById('tl'), nameblock = document.getElementById('nameblock'), capsLayer = document.getElementById('caps');
+const tcEl = document.getElementById('tc'), whereEl = document.getElementById('where'), phc = document.getElementById('phc'), ph = document.querySelector('.playhead');
+let lastClip = -2, dpos = 0;
+function draw(time, dt = 16.7) {
+  P = prox.p;
+  const intro = clamp(P / PI), e = gsap.parseEase('power3.out')(intro);
+  gsap.set(tl, { y: (tl.offsetHeight - 26) * (1 - e) });   // the ruler and playhead peek in at the bottom of the first screen
+  gsap.set(nameblock, { y: -e * 60, opacity: 1 - clamp(intro * 1.6) });
+  capsLayer.style.opacity = clamp((intro - .6) / .4);
+  if (intro <= .5) {                                             // still on the name: the reel runs, the timeline waits at zero
+    if (lastClip !== -1) { lastClip = -1; caps.forEach(cp => cp.classList.remove('on')); clips.forEach(cl => cl.classList.remove('on')); whereEl.textContent = 'A001 · Scene 01'; }
+    dpos += (0 - dpos) * .2; gsap.set(track, { x: -dpos }); return;
+  }
+  const now = performance.now(), sy = scrollY;
+  const scrubbing = holding || drag || now - userT < IDLE || sy > y1() + 2 || lb.classList.contains('open');
+  let i, local;
+  if (scrubbing) {                                               // you're moving it: picture and playhead follow the scroll frame by frame
+    const t = tForY(sy); i = clipAt(t); local = Math.min(t - START[i], durOf(i) - .02);
+    show(i); const v = vids[i];
+    if (!v.paused) v.pause();
+    if (!v.seeking && Math.abs(v.currentTime - local) > .03) v.currentTime = local;
+  } else {                                                       // hands off: the clip plays and carries the page (and playhead) with it
+    i = active >= 0 ? active : clipAt(tForY(sy));
+    if (sy < y0() - 2) i = 0;                                    // timeline just came up: the first film plays in place
+    show(i); let v = vids[i];
+    if (v.ended || v.currentTime >= durOf(i) - .05) {
+      i = (i + 1) % N; show(i); v = vids[i];                     // roll into the next film; after Kids Helping Kids, back to the start of Runner's High
+      v.currentTime = 0;                                         // (the page glides back up to the start of the timeline with it)
+    }
+    if (v.paused) v.play().catch(()=>{});
+    local = v.currentTime;
+    { const want = yForT(START[i] + local);                       // glide if far (just after the intro, or after a loop), otherwise ride exactly
+      setY(Math.abs(want - sy) > 40 ? sy + (want - sy) * (1 - Math.pow(1 - .12, dt / 16.7)) : want); }   // (a short scroll on the phone settles into the timeline and it plays on by itself)
+  }
+  if (i !== lastClip) {
+    if (lastClip >= 0) { ph.classList.add('cut'); setTimeout(() => ph.classList.remove('cut'), 160); }
+    lastClip = i;
+    caps.forEach((cp, k) => cp.classList.toggle('on', k === i)); clips.forEach((cl, k) => cl.classList.toggle('on', k === i));
+    if (sy < photosTop() - innerHeight * .4) gsap.to('#wash', { backgroundColor: FILMS[i].w, duration: .6, overwrite: true });
+    whereEl.textContent = `V1 · ${FILMS[i].t}`;
+  }
+  const D = durOf(i), within = clamp(local / D);
+  const target = i * (CW + GAP) + within * CW;
+  if (Math.abs(target - dpos) > 60) dpos += (target - dpos) * (1 - Math.pow(1 - .25, dt / 16.7)); else dpos = target;
+  gsap.set(track, { x: -dpos });
+  phc.textContent = tcOf(START[i] + local); tcEl.innerHTML = `${tcOf(local)}<span class="dur"> / ${tcOf(D)}</span>`;
+  clips.forEach((cl, k) => cl.querySelector('.done').style.width = k < i ? '100%' : k === i ? `${within * 100}%` : '0%');
+}
+gsap.ticker.add(draw);
+const t0 = performance.now();
+setInterval(() => { if (P < PI * .5) tcEl.textContent = tcOf((performance.now() - t0) / 1000); }, 42);
+viewer.addEventListener('click', () => { if (performance.now() - dragEndT < 400) return; if (lastClip >= 0) playFilm(FILMS[lastClip].id); });
+
+riseIn(document.getElementById('name'), { now: true, delay: .15 });
+gsap.from('.name .line, .hud', { opacity: 0, y: 16, duration: 1.1, delay: .6, ease: 'expo.out', stagger: .1 });
+
+/* ---- Photos, right after the films (same as photos.html): the ring forms, then each still flies out of it into its panel ---- */
+(() => {
+  const narrow = innerWidth < 760, NCOL = narrow ? 2 : 3;
+  const stage = document.getElementById('pstage'), gal = document.getElementById('gallery');
+  const panels = PHOTOS.map((p, k) => {
+    const f = document.createElement('figure'); f.className = 'ph';
+    f.innerHTML = `<img src="${p.src}" alt="${p.place ? p.place + ', photo by Myles Shaddix' : 'Photo by Myles Shaddix'}">${p.place ? `<figcaption>${p.place}</figcaption>` : ''}`;
+    f.addEventListener('click', () => openLB(`<img src="${p.src}" alt="">`, p.place || ''));
+    if (p.pos) f.querySelector('img').style.objectPosition = p.pos;
+    if (narrow && PHOTOS.length % 2 && k === PHOTOS.length - 1) f.classList.add('wide');
+    gal.appendChild(f); return f;
+  });
+  const FLY = Math.min(panels.length, NCOL * 2), flyers = panels.slice(0, FLY);
+  panels.forEach((p, k) => p.classList.add(k < FLY ? 'fly' : 'reveal'));
+  const orbit = makeOrbit(stage), frames = orbit.frames;
+  let prog = 0;
+  const lerp = (a, b, t) => a + (b - a) * t, inOut = gsap.parseEase('power3.inOut');
+  const orbitEl = document.getElementById('photos');
+  const orbitEnd = () => orbitEl.offsetTop + orbitEl.offsetHeight - innerHeight;
+  // the ring gathers in from the middle as the timeline scrolls away, so nothing pops in
+  let appear = 0;
+  ScrollTrigger.create({ trigger: orbitEl, start: 'top bottom', end: 'top top', scrub: true, onUpdate: s => { appear = s.progress; } });
+  function draw() {
+    const stageTop = stage.getBoundingClientRect().top, a = gsap.parseEase('power2.out')(appear);
+    frames.forEach((f, i) => {
+      const r0 = orbit.place(i, prog);
+      const gx = innerWidth / 2 - r0.w / 2, gy = innerHeight / 2 - r0.h / 2;   // gathered: all in the middle
+      const rx = lerp(gx, r0.x, a), ry = lerp(gy, r0.y, a), rop = r0.op * a;
+      if (i < FLY) {
+        const start = .4 + (FLY > 1 ? i / (FLY - 1) : 0) * .2, t = inOut(clamp((prog - start) / (1 - start)));
+        const r = flyers[i].getBoundingClientRect(), endY = r.top - (orbitEnd() - scrollY);
+        gsap.set(f, { x: lerp(rx, r.left, t), y: lerp(ry, endY - stageTop, t), width: lerp(r0.w, r.width, t), height: lerp(r0.h, r.height, t),
+          opacity: lerp(rop, 1, t), zIndex: t > 0 ? 200 + i : Math.round(r0.depth * 100) });
+        const landed = prog >= .999;
+        f.style.visibility = landed ? 'hidden' : 'visible';
+        flyers[i].style.opacity = landed ? 1 : 0;
+      } else {
+        gsap.set(f, { x: rx, y: ry, width: r0.w, height: r0.h, zIndex: Math.round(r0.depth * 100),
+          opacity: rop * (1 - clamp((prog - .38) / .2)), visibility: prog >= .999 ? 'hidden' : 'visible' });
+      }
+    });
+  }
+  gsap.ticker.add(() => { if (prog < .4) orbit.tick(); draw(); });
+  ScrollTrigger.create({ trigger: orbitEl, start: 'top top', end: 'bottom bottom', scrub: true,
+    onUpdate(s) { prog = s.progress; const outT = clamp((prog - .3) / .25); gsap.set('#pt', { opacity: 1 - outT, yPercent: -outT * 30 }); } });
+  gsap.set('#pt', { opacity: 0 });
+  ScrollTrigger.create({ trigger: orbitEl, start: 'top 70%', end: 'top top', scrub: true, onUpdate: s => { if (prog <= 0) gsap.set('#pt', { opacity: s.progress }); } });
+  panels.slice(FLY).forEach(p => {   // tied to the scroll: a photo starts opening the moment its edge comes on screen
+    gsap.fromTo(p, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', ease: 'power1.out', scrollTrigger: { trigger: p, start: 'top 104%', end: 'top 66%', scrub: .5 } });
+    gsap.to(p.querySelector('img'), { scale: 1, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  gsap.to('.about .aph', { clipPath: 'inset(0 0 0% 0)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
+  gsap.to('.about .aph img', { scale: 1, duration: 2.2, ease: 'expo.out', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
+  riseIn(document.querySelector('.about h2')); riseIn(document.querySelector('.cta strong'));
+
+  /* background: films keep their own colors; after that Match / Purple / Dark (bg.js) */
+  const rows = []; for (let k = 0; k < panels.length; k += NCOL) rows.push(panels.slice(k, k + NCOL));
+  const zones = [{ el: edit, color: () => FILMS[Math.max(0, active)].w },
+    { el: orbitEl, purple: '#170f2e', srcs: rows[0].map(p => p.querySelector('img').src) }];
+  if (BG === 'match') rows.forEach(r => zones.push({ el: r[0], purple: '#1d1340', srcs: r.map(p => p.querySelector('img').src) }));
+  else zones.push({ el: gal, purple: '#1d1340' });
+  zones.push({ el: document.getElementById('about'), purple: '#24123a', srcs: ['assets/v5/photos/me-sharp.jpg'] });
+  zones.push({ el: document.querySelector('.cta'), purple: '#140b2a', srcs: ['assets/v5/photos/me-sharp.jpg'] });
+  bgZones(zones);
+  ScrollTrigger.create({ trigger: gal, start: 'top 10%', end: 'max', onToggle: s => document.getElementById('topfade').classList.toggle('on', s.isActive) });
+})();
+</script>
 </body>
 </html>

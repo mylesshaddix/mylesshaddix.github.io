@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0a0a0a">
 <title>Contact | Myles Shaddix</title>
 <meta name="description" content="Filmmaker and videographer based in Riverside, CA, working across the Inland Empire and Southern California. Brand films, commercials, documentaries, and wedding films.">
 <meta property="og:type" content="website">
@@ -20,39 +20,108 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="styles.css?v=202611261208">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css?v=20261207e">
+<script src="bg.js?v=1"></script>
+<style>
+/* matches Films: big Oswald headline, Poppins body, thin lines, pill buttons like "Play film" */
+.contact { padding:20svh var(--pad) 12svh; }
+.contact h1 { font-family:var(--display); font-weight:500; font-size:clamp(64px, 13vw, 240px); line-height:.84; text-transform:uppercase; letter-spacing:-.01em; }
+.head { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; padding-bottom:clamp(28px, 5vh, 56px); border-bottom:1px solid var(--line); }
+.head .meta { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); text-align:right; line-height:2; }
+.head .meta a { color:var(--fg); }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px, 5vw, 96px); padding-top:clamp(32px, 6vh, 72px); align-items:start; }
+/* no photo on this page (Myles, 12-12: the photo placement looked weird; his photo moved to About) */
+.left small, .right small { display:block; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+.left .gap { margin-top:clamp(28px, 5vh, 48px); }
+.right small { display:block; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+.email { position:relative; display:inline-block; font-family:var(--display); font-weight:300; font-size:clamp(24px, 2.5vw, 40px); letter-spacing:.01em; padding-bottom:6px; }
+.email::after { content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:currentColor; transform:scaleX(.25); transform-origin:left; transition:transform .7s var(--ease); }
+.email:hover::after { transform:scaleX(1); }
+form { margin-top:0; display:flex; flex-direction:column; gap:clamp(20px, 3.2vh, 30px); }
+.f { position:relative; }
+.f::after { content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--fg); transform:scaleX(0); transform-origin:left; transition:transform .7s var(--ease); }
+.f:focus-within::after { transform:scaleX(1); }
+.f input, .f textarea { display:block; width:100%; font:inherit; font-size:18px; color:var(--fg); background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:26px 0 12px; outline:none; resize:none; }
+.f textarea { min-height:58px; overflow:hidden; line-height:1.5; }
+.f label { position:absolute; left:0; top:26px; font-size:18px; color:var(--muted); pointer-events:none; transform-origin:left top; transition:transform .5s var(--ease), color .5s, letter-spacing .5s; }
+.f input:focus + label, .f input:not(:placeholder-shown) + label,
+.f textarea:focus + label, .f textarea:not(:placeholder-shown) + label { transform:translateY(-24px) scale(.62); letter-spacing:.2em; text-transform:uppercase; color:var(--fg); }
+.hp { position:absolute; left:-9999px; }
+.send { align-self:flex-start; margin-top:8px; display:inline-flex; align-items:center; gap:12px; font-family:var(--display); font-size:13px; letter-spacing:.2em; text-transform:uppercase; border:1px solid currentColor; border-radius:99px; padding:13px 24px; transition:background .35s, color .35s; }
+.send span { display:inline-block; transition:transform .5s var(--ease); }
+.send:hover { background:var(--fg); color:#0a0a0a; }
+.send:hover span { transform:translateX(5px); }
+.send:disabled { opacity:.5; pointer-events:none; }
+.form-status { min-height:1.4em; font-size:14px; color:var(--muted); }
+.in { opacity:0; transform:translateY(24px); }
+@media (max-width:760px) {
+  .contact { padding-top:16svh; }
+  .head .meta { text-align:left; }
+  .grid { grid-template-columns:1fr; }
+  .right { margin-top:8px; }
+}
+</style>
 </head>
 <body>
-<header class="site-header">
-  <nav class="nav" aria-label="Main"><a href="index.html">Films</a><a href="photos.html">Photos</a><a href="perspective.html">Perspective</a><a href="contact.html" class="active" aria-current="page">Contact</a></nav>
-  <a class="brand" href="index.html">Myles Shaddix</a>
-  <a class="social" href="https://www.instagram.com/myleshx_/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+<div id="wash"></div><div id="vignette"></div>
+<header class="top">
+  <nav><a href="index.html" data-go="Films">Films</a><a href="photos.html" data-go="Photos">Photos</a><a href="perspective.html">Perspective</a></nav>
+  <a class="brand" href="index.html" data-go="Films">Myles Shaddix</a>
+  <nav><a href="index.html#about" data-go="Photos">About</a><a href="contact.html" class="on">Contact</a></nav>
+  <button class="menu-btn">Menu</button>
 </header>
-<main>
+<div class="menu"><a href="index.html" data-go="Films">Films</a><a href="photos.html" data-go="Photos">Photos</a><a href="perspective.html">Perspective</a><a href="contact.html">Contact</a><small>Riverside, CA &middot; @myleshx_</small></div>
+
 <section class="contact">
-  <h1 class="reveal">Contact Me</h1>
-  <a class="email reveal" href="mailto:mylesshaddix@gmail.com">mylesshaddix@gmail.com</a>
-  <img class="reveal" src="assets/img/contact.jpg" alt="On set" width="1441" height="955">
-  <form class="reveal" action="https://formsubmit.co/ajax/mylesshaddix@gmail.com" method="POST">
-    <input type="hidden" name="_subject" value="New message from your website">
-    <input type="hidden" name="_captcha" value="false">
-    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label for="name">Name</label>
-    <input id="name" name="name" type="text" autocomplete="name">
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" autocomplete="email" required>
-    <label for="message">Let's talk vision</label>
-    <textarea id="message" name="message" required></textarea>
-    <button type="submit">Submit</button>
-    <p class="form-status" aria-live="polite"></p>
-  </form>
+  <div class="head">
+    <h1 id="h">Let's talk</h1>
+    <p class="meta in">Riverside, CA<br>Inland Empire, LA and Orange County<br><a href="https://www.instagram.com/myleshx_/" target="_blank" rel="noopener">@myleshx_</a></p>
+  </div>
+  <div class="grid">
+    <div class="left">
+      <small class="in">Email</small>
+      <a class="email in" href="mailto:mylesshaddix@gmail.com">mylesshaddix@gmail.com</a>
+      <small class="in gap">Instagram</small>
+      <a class="email in" href="https://www.instagram.com/myleshx_/" target="_blank" rel="noopener">@myleshx_</a>
+    </div>
+    <div class="right">
+      <!-- same form service as the live site (formsubmit.co to his Gmail) -->
+      <form action="https://formsubmit.co/ajax/mylesshaddix@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="New message from your website">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="f in"><input id="name" name="name" type="text" autocomplete="name" placeholder=" "><label for="name">Name</label></div>
+        <div class="f in"><input id="email" name="email" type="email" autocomplete="email" placeholder=" " required><label for="email">Email</label></div>
+        <div class="f in"><textarea id="message" name="message" rows="1" placeholder=" " required></textarea><label for="message">Let's talk vision</label></div>
+        <button class="send in" type="submit">Send <span>&rarr;</span></button>
+        <p class="form-status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
 </section>
-</main>
-<footer class="site-footer">
-  <a href="mailto:mylesshaddix@gmail.com">mylesshaddix@gmail.com</a>
-  <a href="https://www.instagram.com/myleshx_/" target="_blank" rel="noopener">Instagram</a>
-  <span>&copy; <span class="yr">2026</span> Myles Shaddix</span>
-</footer>
-<script src="main.js?v=202611261208"></script>
+<footer class="foot"><span>mylesshaddix@gmail.com</span><span>Instagram</span><span>&copy; 2026 Myles Shaddix</span></footer>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="mix.js?v=20261207e"></script>
+<script>
+if (BG === 'match') washOf('assets/v5/photos/me-sharp.jpg').then(c => gsap.to('#wash', { backgroundColor: c || '#1d1712', duration: 1.6 }));   // carries on the color of the About photo
+else gsap.to('#wash', { backgroundColor: BG === 'dark' ? '#1d1712' : '#1a1036', duration: 1.2 });   // purple, or the old warm dark
+riseIn(document.getElementById('h'), { now: true, delay: .25 });
+gsap.to('.in', { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: .07, delay: .55 });
+// the message box grows with what's typed instead of scrolling inside itself
+const msg = document.getElementById('message');
+msg.addEventListener('input', () => { msg.style.height = 'auto'; msg.style.height = msg.scrollHeight + 'px'; });
+const form = document.querySelector('form'), status = document.querySelector('.form-status');
+form.addEventListener('submit', async e => {
+  e.preventDefault(); const btn = form.querySelector('.send'); btn.disabled = true; status.textContent = 'Sending...';
+  try {
+    const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+    if (!r.ok) throw 0; form.reset(); status.textContent = 'Thanks, message sent. I\'ll get back to you soon.';
+  } catch { status.textContent = 'Something went wrong. Email mylesshaddix@gmail.com directly.'; }
+  btn.disabled = false;
+});
+</script>
 </body>
 </html>

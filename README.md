@@ -29,8 +29,17 @@ Local preview: .claude/launch.json "website" (python http.server on 8765).
 4. On github.com, open the repo > Settings > Pages > Source: Deploy from a branch, `main`, `/ (root)`.
 5. Live at https://username.github.io within a couple minutes. Custom domain optional (~$10-12/year).
 6. Future edits: change files, then Commit and Push in GitHub Desktop. The site updates itself.
+7. The terminal has no GitHub login, so pushes go through GitHub Desktop. After the 2026-10-27 folder rename, Desktop still listed the repo at the old OS path; re-added 2026-11-26 at /Users/Myles/Desktop/Claude/website (the old broken entry with the warning icon can be removed in the repo list).
 
 GitHub caps single files at 100MB, so videos are compressed to stay under that.
 
 ## Contact form
 Uses FormSubmit (free, no account). The first time someone submits the live form, FormSubmit emails mylesshaddix@gmail.com a one-time confirmation link. Click it and every message after that lands in the inbox.
+
+## New design (concept v5, 2026-12-12)
+Myles approved concept v5 and said to publish it (2026-12-12). index.html (Films timeline, then Photos, About, Let's talk), photos.html and contact.html are now built from outputs/website-redesign/2026-12-05/mix/ by `python3 /Users/Myles/Desktop/Claude/outputs/website-redesign/2026-12-05/build-site.py`. Don't edit them here by hand: change mix/, rerun the script, then Commit and Push in GitHub Desktop.
+- New files: mix.css, mix.js, bg.js, orbit.js, photos-list.js, vendor/ (GSAP), assets/v5/ (stills and 7 s timeline previews). Play film uses the full films already in assets/video.
+- Kept from the old site: each page's title, description, sharing image and schema.org block (read from the last commit), favicon, CNAME, sitemap, robots, the contact form (FormSubmit, same address).
+- perspective.html is still the old look (styles.css, main.js); the nav links to it.
+- build.py is the old builder, now stopped at the top so it can't overwrite the new pages.
+- About uses photos/me-sharp.jpg; Contact has no photo (Myles, 2026-12-12).
