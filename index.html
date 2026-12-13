@@ -392,7 +392,7 @@ const photosTop = () => document.getElementById('photos').offsetTop;
 function goClip(i) { if (i < 0) return goTo(edit.offsetTop); if (i >= N) return goTo(photosTop() + innerHeight * .3); goTo(yForT(START[i] + .01)); }
 const step = dir => goClip((lastClip < 0 ? (dir > 0 ? -1 : 0) : lastClip) + dir);
 
-// opening: after two seconds on the name, the page slides down by itself to the start of the timeline, where the shots sit
+// opening: after a second on the name, the page slides down by itself to the start of the timeline, where the shots sit
 // fully framed, and the films play from there (Myles, 2026-12-13). Any scroll, touch, click or key first cancels it.
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
@@ -408,7 +408,7 @@ const step = dir => goClip((lastClip < 0 ? (dir > 0 ? -1 : 0) : lastClip) + dir)
       setY(from + (y0() - from) * e);
       if (k < 1) requestAnimationFrame(slide); else { sliding = false; fresh = true; }   // land on Runner's High at 0:00, whatever the reel was showing
     })();
-  }, 2000);
+  }, 1000);   // was 2 s, halved (Myles, 2026-12-13)
 })();
 
 // drag: your finger on the picture or the timeline, or the mouse on the timeline, moves the timeline with it; let go and it glides to a stop
