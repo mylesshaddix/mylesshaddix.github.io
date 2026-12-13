@@ -37,6 +37,8 @@ GitHub caps single files at 100MB, so videos are compressed to stay under that.
 Uses FormSubmit (free, no account). The first time someone submits the live form, FormSubmit emails mylesshaddix@gmail.com a one-time confirmation link. Click it and every message after that lands in the inbox.
 
 ## New design (concept v5, 2026-12-12)
+
+Live since 2026-12-13 (commit f241547).
 Myles approved concept v5 and said to publish it (2026-12-12). index.html (Films timeline, then Photos, About, Let's talk), photos.html and contact.html are now built from outputs/website-redesign/2026-12-05/mix/ by `python3 /Users/Myles/Desktop/Claude/outputs/website-redesign/2026-12-05/build-site.py`. Don't edit them here by hand: change mix/, rerun the script, then Commit and Push in GitHub Desktop.
 - New files: mix.css, mix.js, bg.js, orbit.js, photos-list.js, vendor/ (GSAP), assets/v5/ (stills and 7 s timeline previews). Play film uses the full films already in assets/video.
 - Kept from the old site: each page's title, description, sharing image and schema.org block (read from the last commit), favicon, CNAME, sitemap, robots, the contact form (FormSubmit, same address).

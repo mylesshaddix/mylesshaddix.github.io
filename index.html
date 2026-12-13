@@ -122,7 +122,10 @@ html { background:var(--bg); }
 @keyframes grain { 0%{transform:translate(0,0)} 20%{transform:translate(-4%,3%)} 40%{transform:translate(3%,-5%)} 60%{transform:translate(-2%,6%)} 80%{transform:translate(5%,2%)} 100%{transform:translate(0,0)} }
 
 .edit { position:relative; }
-.stage { position:sticky; top:0; height:100svh; overflow:hidden; touch-action:pan-y; }  /* vertical swipes scroll, sideways swipes are ours */
+.stage { position:sticky; top:0; height:100svh; overflow:hidden; touch-action:pan-y; }
+/* Films to Photos: the stage dissolves instead of leaving a hard edge (2026-12-13). --fade feathers its bottom into the
+   background, the timeline panel fades and drops away, both scrubbed by the scroll as Photos comes up. */
+.stage { --fade:0%; -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent); }  /* vertical swipes scroll, sideways swipes are ours */
 .viewer { position:absolute; inset:0; cursor:pointer; }
 .viewer video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; visibility:hidden; }
 .viewer video.on { visibility:visible; }
@@ -241,12 +244,12 @@ html { background:var(--bg); }
 <div id="wash"></div><div id="vignette"></div><div id="grain"></div>
 
 <header class="top">
-  <nav><a href="#top" class="on">Films</a><a href="#photos">Photos</a><a href="perspective.html">Perspective</a></nav>
+  <nav><a href="#top" class="on">Films</a><a href="#photos">Photos</a></nav>
   <a class="brand" href="index.html">Myles Shaddix</a>
   <nav><a href="#about">About</a><a href="contact.html" data-go="Contact">Contact</a></nav>
   <button class="menu-btn">Menu</button>
 </header>
-<div class="menu"><a href="#top">Films</a><a href="#photos">Photos</a><a href="#about">About</a><a href="perspective.html">Perspective</a><a href="contact.html" data-go="Contact">Contact</a><small>Riverside, CA &middot; @myleshx_</small></div>
+<div class="menu"><a href="#top">Films</a><a href="#photos">Photos</a><a href="#about">About</a><a href="contact.html" data-go="Contact">Contact</a><small>Riverside, CA &middot; @myleshx_</small></div>
 
 <section class="edit" id="edit">
   <div class="stage" id="stage">
@@ -378,7 +381,7 @@ const DRAG = .55;                                               // drag gearing:
 const isTouch = matchMedia('(hover: none)').matches;
 if (isTouch) root.classList.add('touch');
 
-let ownY = -9, userT = 0, holding = false, dragEndT = 0;
+let ownY = -9, userT = 0, holding = false, dragEndT = 0, sliding = false, fresh = false;
 const IDLE = 450;                                                // ms after your last input before it plays on by itself
 const markUser = () => { userT = performance.now(); };
 function setY(y) { ownY = Math.round(y); scrollTo(0, ownY); }   // our own scrolling while playing (not counted as you scrubbing)
@@ -388,6 +391,25 @@ function goTo(y) { markUser(); if (isTouch) scrollTo({ top: y, behavior: 'smooth
 const photosTop = () => document.getElementById('photos').offsetTop;
 function goClip(i) { if (i < 0) return goTo(edit.offsetTop); if (i >= N) return goTo(photosTop() + innerHeight * .3); goTo(yForT(START[i] + .01)); }
 const step = dir => goClip((lastClip < 0 ? (dir > 0 ? -1 : 0) : lastClip) + dir);
+
+// opening: after two seconds on the name, the page slides down by itself to the start of the timeline, where the shots sit
+// fully framed, and the films play from there (Myles, 2026-12-13). Any scroll, touch, click or key first cancels it.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
+  let off = false;
+  const cancel = () => { off = true; sliding = false; };
+  ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(ev => addEventListener(ev, cancel, { passive: true, once: true }));
+  setTimeout(() => {
+    if (off || scrollY > 4 || lb.classList.contains('open')) return;
+    const from = scrollY, t0 = performance.now(), DUR = 1800; sliding = true;   // runs on the clock, so a busy first load can't slow it down
+    (function slide() {
+      if (!sliding) return;
+      const k = Math.min(1, (performance.now() - t0) / DUR), e = k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
+      setY(from + (y0() - from) * e);
+      if (k < 1) requestAnimationFrame(slide); else { sliding = false; fresh = true; }   // land on Runner's High at 0:00, whatever the reel was showing
+    })();
+  }, 2000);
+})();
 
 // drag: your finger on the picture or the timeline, or the mouse on the timeline, moves the timeline with it; let go and it glides to a stop
 const tlEl = document.getElementById('tl'), stage = document.getElementById('stage');
@@ -458,7 +480,7 @@ function draw(time, dt = 16.7) {
     dpos += (0 - dpos) * .2; gsap.set(track, { x: -dpos }); return;
   }
   const now = performance.now(), sy = scrollY;
-  const scrubbing = holding || drag || now - userT < IDLE || sy > y1() + 2 || lb.classList.contains('open');
+  const scrubbing = sliding || holding || drag || now - userT < IDLE || sy > y1() + 2 || lb.classList.contains('open');
   let i, local;
   if (scrubbing) {                                               // you're moving it: picture and playhead follow the scroll frame by frame
     const t = tForY(sy); i = clipAt(t); local = Math.min(t - START[i], durOf(i) - .02);
@@ -467,7 +489,7 @@ function draw(time, dt = 16.7) {
     if (!v.seeking && Math.abs(v.currentTime - local) > .03) v.currentTime = local;
   } else {                                                       // hands off: the clip plays and carries the page (and playhead) with it
     i = active >= 0 ? active : clipAt(tForY(sy));
-    if (sy < y0() - 2) i = 0;                                    // timeline just came up: the first film plays in place
+    if (sy < y0() - 2 || fresh) { i = 0; if (fresh) { vids[0].currentTime = 0; fresh = false; } }                                    // timeline just came up: the first film plays in place
     show(i); let v = vids[i];
     if (v.ended || v.currentTime >= durOf(i) - .05) {
       i = (i + 1) % N; show(i); v = vids[i];                     // roll into the next film; after Kids Helping Kids, back to the start of Runner's High
@@ -565,6 +587,10 @@ gsap.from('.name .line, .hud', { opacity: 0, y: 16, duration: 1.1, delay: .6, ea
   zones.push({ el: document.querySelector('.cta'), purple: '#140b2a', srcs: ['assets/v5/photos/me-sharp.jpg'] });
   bgZones(zones);
   ScrollTrigger.create({ trigger: gal, start: 'top 10%', end: 'max', onToggle: s => document.getElementById('topfade').classList.toggle('on', s.isActive) });
+  /* Films to Photos: as the photo section rises, the timeline panel fades and drops, and the film feathers out from the bottom */
+  const exit = { trigger: orbitEl, start: 'top bottom', end: 'top 25%', scrub: true };
+  gsap.fromTo('#stage', { '--fade': '0%' }, { '--fade': '85%', ease: 'none', scrollTrigger: exit });
+  gsap.fromTo('#tl', { opacity: 1 }, { opacity: 0, ease: 'power1.in', scrollTrigger: { ...exit, end: 'top 55%' } });
 })();
 </script>
 </body>
